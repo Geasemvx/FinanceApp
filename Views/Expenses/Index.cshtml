@@ -1,0 +1,63 @@
+﻿@model IEnumerable<FinanceApp.Models.Expense>
+
+<h2>My Expenses</h2>
+
+<a asp-action="Create" class="btn btn-primary mb-3">Add Expense</a>
+
+<div class="container">
+	<table class="table table-bordered">
+		<thead class="table-light">
+			<tr>
+				<th>Description</th>
+				<th>Amount</th>
+				<th>Category</th>
+				<th>Date</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var item in Model)
+			{
+				<tr>
+					<td>@item.Description</td>
+					<td>R@(item.Amount.ToString("N2"))</td>
+					<td>@item.Category</td>
+					<td>@item.Date.ToString("yyyy-MM-dd")</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+</div>
+
+<h2>Expenses Overview</h2>
+<div>
+	<canvas style="max-width: 450px; max-height: 450px" id="myChart"></canvas>
+</div>
+
+@section Scripts {
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<script>
+		/* global Chart */
+		const ctx = document.getElementById('myChart');
+
+		fetch('/Expenses/GetChart')
+			.then(response => response.json())
+			.then(data => {
+				new Chart(ctx, {
+					type: 'pie',
+					data: {
+						labels: data.map(d => d.category),
+						datasets: [{
+							label: 'Total (R)',
+							data: data.map(d => d.total)
+						}]
+					},
+					options: {
+						plugins: {
+							legend: { position: 'bottom' }
+						}
+					}
+				});
+			})
+			.catch(error => console.error('Chart error:', error));
+	</script>
+}
